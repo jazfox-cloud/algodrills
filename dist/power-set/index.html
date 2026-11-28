@@ -165,6 +165,19 @@ for generate in (power_set_masks, power_set_backtracking):
 <p>For <code>N &gt;= 1</code>, both implementations take <code>O(N * 2^N)</code> time when they materialize every subset. Bit masking checks <code>N</code> positions for every mask. Backtracking visits <code>O(2^N)</code> tree nodes, but copying all paths costs <code>N * 2^(N - 1)</code> element copies: each element appears in half of the subsets.</p>
 <p>The returned result uses <code>O(N * 2^N)</code> space, including the subset contents. Excluding that result, bit masking uses at most <code>O(N)</code> working space for its current subset, and backtracking uses <code>O(N)</code> for its path and recursion stack. Empty input takes constant time and space.</p>
 <p>These are the usual interview bounds with constant-cost index and bit operations. Python integers have arbitrary precision, so operations on very large masks are not literally constant time. In practice, storing exponentially many subsets becomes the main limitation long before a large input is feasible; recursive code also has a recursion-depth limit.</p>
+<h2>Generate Subsets on Demand</h2>
+<p>If the caller only needs to inspect subsets until a condition is met, yield them one at a time instead of building the whole result list. This version accepts the same distinct-integer input as the two functions above and produces subsets in the same order as <code>power_set_masks</code>:</p>
+<pre><code>def iter_power_set(nums):
+    for mask in range(1 &lt;&lt; len(nums)):
+        yield [value for j, value in enumerate(nums) if mask &amp; (1 &lt;&lt; j)]
+
+first_with_sum_three = next(
+    (subset for subset in iter_power_set([1, 2, 3]) if sum(subset) == 3),
+    None,
+)
+assert first_with_sum_three == [1, 2]
+assert list(iter_power_set([])) == [[]]</code></pre>
+<p>The caller can stop early, so later subsets are never generated. The iterator holds only one generated subset at a time, using <code>O(N)</code> additional space while the caller does not retain earlier results. Consuming all results still takes <code>O(N * 2^N)</code> time for <code>N &gt;= 1</code>; converting the iterator to a list also stores the full output. Do not mutate <code>nums</code> while iterating: the generator reads it as it advances. The same constant-cost bit-operation qualification applies.</p>
 <h2>Power Set with Duplicate Values: Generating Unique Subsets</h2>
 <p>This is an original extension of the recovered power-set topic. The duplicate-aware contract and implementation here are editorial additions, not details claimed from the archived snapshot.</p>
 <p>When the input is <code>[1, 2, 2]</code>, selecting either copy of <code>2</code> alone gives the same value-based subset. We want <code>[2]</code> once, while still allowing <code>[2, 2]</code>. Each value may appear up to its input frequency; these are submultisets rather than the ordinary power set of distinct values.</p>

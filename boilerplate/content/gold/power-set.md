@@ -124,6 +124,25 @@ The returned result uses `O(N * 2^N)` space, including the subset contents. Excl
 
 These are the usual interview bounds with constant-cost index and bit operations. Python integers have arbitrary precision, so operations on very large masks are not literally constant time. In practice, storing exponentially many subsets becomes the main limitation long before a large input is feasible; recursive code also has a recursion-depth limit.
 
+## Generate Subsets on Demand
+
+If the caller only needs to inspect subsets until a condition is met, yield them one at a time instead of building the whole result list. This version accepts the same distinct-integer input as the two functions above and produces subsets in the same order as `power_set_masks`:
+
+```python
+def iter_power_set(nums):
+    for mask in range(1 << len(nums)):
+        yield [value for j, value in enumerate(nums) if mask & (1 << j)]
+
+first_with_sum_three = next(
+    (subset for subset in iter_power_set([1, 2, 3]) if sum(subset) == 3),
+    None,
+)
+assert first_with_sum_three == [1, 2]
+assert list(iter_power_set([])) == [[]]
+```
+
+The caller can stop early, so later subsets are never generated. The iterator holds only one generated subset at a time, using `O(N)` additional space while the caller does not retain earlier results. Consuming all results still takes `O(N * 2^N)` time for `N >= 1`; converting the iterator to a list also stores the full output. Do not mutate `nums` while iterating: the generator reads it as it advances. The same constant-cost bit-operation qualification applies.
+
 ## Power Set with Duplicate Values: Generating Unique Subsets
 
 This is an original extension of the recovered power-set topic. The duplicate-aware contract and implementation here are editorial additions, not details claimed from the archived snapshot.
