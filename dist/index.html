@@ -36,6 +36,7 @@
       wait_for_update: 500
     });
   </script>
+  <link rel="stylesheet" href="/workshop-certificate-generator/home.css">
   <style>
     :root {
       color-scheme: light;
@@ -94,10 +95,24 @@
     <main>
       <section class="hero">
         <p class="eyebrow">Algorithm interview study guides</p>
-        <h1>Archive-backed problems and original guides for reusable algorithm patterns.</h1>
-        <p>Independent algorithm interview notes combining verified archive recovery with original learning guides.</p>
+        <h1>Practice algorithm interview patterns</h1>
+        <p>Work through archive-backed problems and original guides, from search spaces to numeric reasoning.</p>
+        <a class="roadmap-link" href="/algorithm-interview-pattern-roadmap/#four-session-order">Follow the four-session roadmap <span aria-hidden="true">→</span></a>
       </section>
-      <section class="grid">
+      <section class="home-workshops" aria-labelledby="workshop-heading">
+        <h2 id="workshop-heading">Free workshop certificates</h2>
+        <p>Turn an Excel or CSV roster into print-ready certificates. Pick a style to see a sample.</p>
+        <div class="workshop-grid">
+          <a class="workshop-card" href="/workshop-certificate-generator/">
+            <img src="/workshop-certificate-generator/standard-certificate.png" width="927" height="655" alt="Standard completion certificate with a navy sidebar and five listed skills.">
+            <span>Standard certificates<span aria-hidden="true">→</span></span>
+          </a><a class="workshop-card" href="/workshop-certificate-generator/christmas/">
+            <img src="/workshop-certificate-generator/christmas-certificate.png" width="927" height="655" alt="Christmas completion certificate with a pine-green border, gold trim, and snowflakes.">
+            <span>Christmas certificates<span aria-hidden="true">→</span></span>
+          </a>
+        </div>
+      </section>
+      <section aria-labelledby="notes-heading"><h2 id="notes-heading">Algorithm notes</h2><div class="grid">
         <article class="card">
           <a href="/algorithm-interview-pattern-roadmap/" data-analytics-content="article_card" data-analytics-slug="algorithm-interview-pattern-roadmap" data-analytics-placement="home_grid">Algorithm Interview Pattern Roadmap: What to Practice First</a>
           <p>algorithm-interview · Original guide</p>
@@ -176,7 +191,7 @@
         <article class="card">
           <a href="/weighted-random/" data-analytics-content="article_card" data-analytics-slug="weighted-random" data-analytics-placement="home_grid">Weighted Random Selection: Picking Values by Distribution</a>
           <p>algorithm-interview · Gold archive recovery</p>
-        </article></section>
+        </article></div></section>
       <section class="notice">
         <h2>Source policy</h2>
         <p>Recovered articles identify their verified Wayback evidence and are independently rewritten. Original guides are labeled separately and do not claim a historical source.</p>

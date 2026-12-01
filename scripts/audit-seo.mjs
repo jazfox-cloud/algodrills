@@ -42,7 +42,12 @@ async function audit() {
   if (!robotsText.includes(`Sitemap: ${origin}/sitemap.xml`)) errors.push("robots.txt does not declare the canonical sitemap URL");
 
   const htmlFiles = await listHtml(root);
-  const indexableFiles = htmlFiles.filter((file) => path.basename(file) === "index.html");
+  const studioFiles = htmlFiles.filter((file) => /^workshop-certificate-generator\/(?:christmas\/)?studio\/index\.html$/.test(path.relative(root, file)));
+  for (const file of studioFiles) {
+    const studio = inspectHtml(await readFile(file, "utf8"), fileToUrl(file));
+    if (!/noindex/i.test(studio.robots)) errors.push(`${fileToUrl(file)}: certificate studio must be noindex`);
+  }
+  const indexableFiles = htmlFiles.filter((file) => path.basename(file) === "index.html" && !studioFiles.includes(file));
   const expectedUrls = indexableFiles.map(fileToUrl).sort();
   const sitemapSorted = [...uniqueUrls].sort();
   if (JSON.stringify(expectedUrls) !== JSON.stringify(sitemapSorted)) {
@@ -50,7 +55,7 @@ async function audit() {
   }
 
   const pages = [];
-  const knownPaths = new Set(expectedUrls.map((url) => new URL(url).pathname));
+  const knownPaths = new Set([...expectedUrls, ...studioFiles.map(fileToUrl)].map((url) => new URL(url).pathname));
   const inbound = new Map([...knownPaths].map((pathname) => [pathname, new Set()]));
   let internalLinks = 0;
   let totalImages = 0;
@@ -114,6 +119,8 @@ async function audit() {
         continue;
       }
       if (target.origin !== origin) continue;
+      if (target.pathname.startsWith("/workshop-certificate-generator/") && target.pathname.endsWith("-certificate.png")
+          && await exists(path.join(root, target.pathname.slice(1)))) continue;
       internalLinks += 1;
       const targetPath = normalizePath(target.pathname);
       if (!knownPaths.has(targetPath)) errors.push(`${urlPath}: broken internal link ${link}`);

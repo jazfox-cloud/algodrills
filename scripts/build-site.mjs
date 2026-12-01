@@ -7,6 +7,11 @@ const root = process.cwd();
 const contentDir = path.join(root, "boilerplate/content/gold");
 const publicDir = path.join(root, "public");
 const distDir = path.join(root, "dist");
+const workshopPath = "/workshop-certificate-generator/";
+const workshopThemes = [
+  { key: "standard", path: workshopPath, label: "Standard certificates", title: "Free Bulk Certificate Generator for Coding Workshops", intro: "Issue coding workshop completion certificates year-round, with a class ZIP and individual corrections.", caption: "Grouped Excel example with a navy sidebar and five skills", alt: "Standard completion certificate with a navy sidebar and five listed skills." },
+  { key: "christmas", path: workshopPath + "christmas/", label: "Christmas certificates", title: "Free Christmas Coding Workshop Certificate Generator", intro: "Issue certificates for a Christmas coding class with a preselected sample roster and a pine-green certificate.", caption: "Christmas sample with pine-green and gold trim", alt: "Christmas completion certificate with a pine-green border, gold trim, and snowflakes." },
+];
 const site = {
   title: "Algorithm Notes",
   description: "Independent algorithm interview notes combining verified archive recovery with original learning guides.",
@@ -34,6 +39,7 @@ async function main() {
   await writeFile(path.join(distDir, "404.html"), renderNotFound());
   await writeFile(path.join(distDir, "robots.txt"), renderRobots());
   await writeFile(path.join(distDir, "sitemap.xml"), renderSitemap(articles));
+  await buildWorkshopPages();
 
   for (const page of policyPages()) {
     const dir = path.join(distDir, page.slug);
@@ -48,6 +54,56 @@ async function main() {
   }
 
   console.log(`Built ${articles.length} articles into ${distDir}`);
+}
+
+async function buildWorkshopPages() {
+  const template = await readFile(path.join(root, "templates/workshop-certificate.html"), "utf8");
+  for (const theme of workshopThemes) {
+    const other = workshopThemes.find(({ key }) => key !== theme.key);
+    for (const studio of [false, true]) {
+      const studioUrl = theme.path + "studio/";
+      const dir = path.join(distDir, (studio ? studioUrl : theme.path).slice(1));
+      const title = studio ? theme.label + " studio" : theme.title;
+      const description = theme.key === "christmas"
+        ? "Create free Christmas coding workshop certificates from an Excel or CSV roster. Download a ZIP of individual PDFs and an issuance manifest."
+        : "Create free coding workshop completion certificates from an Excel or CSV roster. Download a ZIP of individual PDFs and an issuance manifest.";
+      const canonical = escapeHtml(site.baseUrl + theme.path);
+      const values = {
+        title,
+        description: escapeHtml(description),
+        metadata: studio ? '<meta name="robots" content="noindex, follow">' : `<link rel="canonical" href="${canonical}">
+  <meta property="og:url" content="${canonical}">
+  <meta property="og:title" content="${escapeHtml(title)}">
+  <meta property="og:description" content="${escapeHtml(description)}">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="${escapeHtml(site.socialImageUrl)}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:alt" content="Algorithm Notes by AlgoDrills">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="${escapeHtml(title)}">
+  <meta name="twitter:description" content="${escapeHtml(description)}">
+  <meta name="twitter:image" content="${escapeHtml(site.socialImageUrl)}">
+  <meta name="twitter:image:alt" content="Algorithm Notes by AlgoDrills">`,
+        entry_script: studio ? `<script type="module" src="${workshopPath}app.js"></script>` : `<script src="${workshopPath}intro.js" defer></script>`,
+        other_url: other.path,
+        other_label: other.label,
+        image: workshopPath + theme.key + "-certificate.png",
+        image_alt: theme.alt,
+        intro: theme.intro,
+        caption: theme.caption,
+        standard: theme.key === "standard" ? "selected" : "",
+        christmas: theme.key === "christmas" ? "selected" : "",
+        studio_url: studioUrl,
+      };
+      const omitted = studio ? "intro" : "studio";
+      const html = template.replace(new RegExp(`<!-- ${omitted} start -->[\\s\\S]*?<!-- ${omitted} end -->`), "")
+        .replace(/\{\{(\w+)\}\}/g, (match, key) => values[key] ?? match);
+      await mkdir(dir, { recursive: true });
+      await writeFile(path.join(dir, "index.html"), html);
+    }
+  }
 }
 
 async function loadArticles() {
@@ -191,10 +247,21 @@ function renderIndex(articles) {
     body: `
       <section class="hero">
         <p class="eyebrow">Algorithm interview study guides</p>
-        <h1>Archive-backed problems and original guides for reusable algorithm patterns.</h1>
-        <p>${escapeHtml(site.description)}</p>
+        <h1>Practice algorithm interview patterns</h1>
+        <p>Work through archive-backed problems and original guides, from search spaces to numeric reasoning.</p>
+        <a class="roadmap-link" href="/algorithm-interview-pattern-roadmap/#four-session-order">Follow the four-session roadmap <span aria-hidden="true">→</span></a>
       </section>
-      <section class="grid">${cards}</section>
+      <section class="home-workshops" aria-labelledby="workshop-heading">
+        <h2 id="workshop-heading">Free workshop certificates</h2>
+        <p>Turn an Excel or CSV roster into print-ready certificates. Pick a style to see a sample.</p>
+        <div class="workshop-grid">
+          ${workshopThemes.map((theme) => `<a class="workshop-card" href="${theme.path}">
+            <img src="${workshopPath}${theme.key}-certificate.png" width="927" height="655" alt="${theme.alt}">
+            <span>${theme.label}<span aria-hidden="true">→</span></span>
+          </a>`).join("")}
+        </div>
+      </section>
+      <section aria-labelledby="notes-heading"><h2 id="notes-heading">Algorithm notes</h2><div class="grid">${cards}</div></section>
       <section class="notice">
         <h2>Source policy</h2>
         <p>Recovered articles identify their verified Wayback evidence and are independently rewritten. Original guides are labeled separately and do not claim a historical source.</p>
@@ -215,7 +282,10 @@ function renderArticle(article, articles) {
     pageType: "article",
     body: `
       <article class="article">
-        ${article.body}
+        ${article.slug === "algorithm-interview-pattern-roadmap"
+          ? article.body.replace("<h2>A Practical Four-Session Order</h2>", '<h2 id="four-session-order">A Practical Four-Session Order</h2>')
+            .replace("<h2>What to Write Down After Each Drill</h2>", `<p>Teaching these sessions? Issue <a href="${workshopPath}">standard workshop certificates</a> or <a href="${workshopPath}christmas/">Christmas workshop certificates</a>.</p><h2>What to Write Down After Each Drill</h2>`)
+          : article.body}
         ${renderSourceNote(article)}
       </article>
       <nav class="related">
@@ -329,7 +399,7 @@ ${socialImageTags}
       ad_personalization: 'denied',
       wait_for_update: 500
     });
-  </script>
+  </script>${canonicalPath === "/" ? '\n  <link rel="stylesheet" href="/workshop-certificate-generator/home.css">' : ""}
   <style>
     :root {
       color-scheme: light;
@@ -517,7 +587,7 @@ Sitemap: ${site.baseUrl}/sitemap.xml
 }
 
 function renderSitemap(articles) {
-  const urls = ["/", ...policyPages().map((page) => `/${page.slug}/`), ...articles.map((article) => `/${article.slug}/`)]
+  const urls = ["/", ...workshopThemes.map((theme) => theme.path), ...policyPages().map((page) => `/${page.slug}/`), ...articles.map((article) => `/${article.slug}/`)]
     .map((url) => `  <url><loc>${site.baseUrl}${url}</loc></url>`)
     .join("\n");
   return `<?xml version="1.0" encoding="UTF-8"?>

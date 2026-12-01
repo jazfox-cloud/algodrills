@@ -116,12 +116,12 @@
 <p>Geometry questions are worth doing, but they are usually not the best first practice set. They add coordinate reasoning on top of the algorithm itself.</p>
 <ul><li><a href="/center-points/">Center Points</a> for midpoint and center calculations</li><li><a href="/rectangles-store/">Rectangles Store</a> for spatial containment queries</li></ul>
 <p>Treat these as second-pass practice after arrays, intervals, and elimination problems are comfortable. Otherwise you may spend too much time on representation details before the core interview habits are stable.</p>
-<h2>A Practical Four-Session Order</h2>
+<h2 id="four-session-order">A Practical Four-Session Order</h2>
 <p>If you want a concrete weekly sequence, use this:</p>
 <p>1. Search spaces: keypad, power set, backtracking vs iterative generation. 2. Structural arrays: insert interval, plus/minus array, sort by length and frequency. 3. Elimination and state tracking: celebrities, car race, log every second. 4. Numeric and spatial reasoning: square root, bitwise arithmetic, weighted random, center points, rectangles store.</p>
 <p>The goal is not to memorize answers. The goal is to notice that many interview prompts reduce to a small number of repeatable moves:</p>
 <ul><li>grow a partial solution</li><li>maintain a loop invariant</li><li>eliminate impossible candidates</li><li>binary-search a monotonic answer space</li><li>aggregate enough state to answer future queries cheaply</li></ul>
-<h2>What to Write Down After Each Drill</h2>
+<p>Teaching these sessions? Issue <a href="/workshop-certificate-generator/">standard workshop certificates</a> or <a href="/workshop-certificate-generator/christmas/">Christmas workshop certificates</a>.</p><h2>What to Write Down After Each Drill</h2>
 <p>After solving a problem, record four things:</p>
 <ul><li>the state you maintained</li><li>the invariant that stayed true</li><li>the step where wrong candidates were discarded or merged</li><li>the reason this pattern would transfer to another problem</li></ul>
 <p>That short review is usually more valuable than re-reading the full solution. It turns one question into a reusable template.</p>

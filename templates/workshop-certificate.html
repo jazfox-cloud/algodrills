@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  {{metadata}}
+  <meta name="description" content="{{description}}">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; connect-src 'self'; img-src 'self' blob: data:; font-src 'self' blob: data:; worker-src 'self' blob:; form-action 'none'; base-uri 'none'">
+  <title>{{title}}</title>
+  <link rel="icon" href="/favicon.ico?v=3" sizes="any">
+  <link rel="icon" type="image/png" href="/brand/favicon-32.png" sizes="32x32">
+  <link rel="stylesheet" href="/workshop-certificate-generator/style.css">
+  {{entry_script}}
+</head>
+<body>
+  <div class="shell">
+  <header>
+    <a class="brand" href="/">Algorithm Notes</a>
+    <nav aria-label="Workshop links">
+      <a href="/algorithm-interview-pattern-roadmap/#four-session-order">Four-session roadmap</a>
+      <a href="{{other_url}}">{{other_label}}</a>
+    </nav>
+  </header>
+  <main>
+    <!-- intro start -->
+    <section class="guide" id="examples" aria-label="Workshop certificate sample">
+      <div>
+        <h1>{{title}}</h1>
+        <p class="intro">{{intro}} You can also use your own Excel or CSV roster. Files stay on this device.</p>
+        <div class="entry-actions">
+          <a class="sample-link" href="{{studio_url}}#demo">Try a sample class</a>
+          <a href="{{studio_url}}">Use my roster</a>
+          <a href="{{studio_url}}#designer-demo">Open layout designer</a>
+        </div>
+        <p class="sample-note">The sample uses fictional learners.</p>
+      </div>
+      <figure>
+        <a href="{{image}}"><img src="{{image}}" width="927" height="655" alt="{{image_alt}}"></a>
+        <figcaption>{{caption}} · Click to enlarge</figcaption>
+        <nav class="style-comparison" aria-label="Compare certificate styles">
+          <a href="/workshop-certificate-generator/#examples">
+            <img src="/workshop-certificate-generator/standard-certificate.png" width="927" height="655" alt="">
+            <span>Standard</span>
+          </a>
+          <a href="/workshop-certificate-generator/christmas/#examples">
+            <img src="/workshop-certificate-generator/christmas-certificate.png" width="927" height="655" alt="">
+            <span>Christmas</span>
+          </a>
+        </nav>
+      </figure>
+    </section>
+    <section class="next-step">
+      <h2>Planning the workshop?</h2>
+      <p>Use the <a href="/algorithm-interview-pattern-roadmap/#four-session-order">four-session practice order</a> to plan sessions on search, arrays, elimination, and numeric reasoning.</p>
+    </section>
+      <figure class="flow">
+        <figcaption><strong>How certificates are issued</strong></figcaption>
+        <div class="flow-row">
+          <h2>Whole class</h2>
+          <div class="flow-step"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14h18M10 9v11"/></svg><span>Review roster</span></div>
+          <span class="flow-arrow" aria-hidden="true">→</span><span class="sr-only">then</span>
+          <div class="flow-step"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="7" y="3" width="13" height="15" rx="2"/><path d="M4 7v12a2 2 0 0 0 2 2h10M10 8h7m-7 4h7"/></svg><span>ZIP of PDFs + manifest</span></div>
+        </div>
+        <div class="flow-row">
+          <h2>Reissue one</h2>
+          <div class="flow-step"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="9" cy="7" r="3"/><path d="M3 20v-2a6 6 0 0 1 8-5m3 5 5-5 2 2-5 5h-2z"/></svg><span>Select and rename</span></div>
+          <span class="flow-arrow" aria-hidden="true">→</span><span class="sr-only">then</span>
+          <div class="flow-step"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v5h4m-9 7 2 2 4-4"/></svg><span>Separate v2 PDF</span></div>
+        </div>
+      </figure>
+    <!-- intro end -->
+    <!-- studio start -->
+    <h1 class="sr-only">Certificate studio</h1>
+    <nav class="studio-steps" aria-label="Certificate workflow">
+      <div class="step-heading">
+        <p id="step-progress" aria-live="polite">Step 1 of 4 · Choose the certificate</p>
+        <p id="demo-note" hidden>Fictional class and issuer</p>
+      </div>
+      <p id="status" role="status" aria-live="polite" hidden></p>
+      <button type="button" data-step="certificate"><span>1</span> Certificate</button>
+      <button type="button" data-step="participants"><span>2</span> Participants</button>
+      <button type="button" data-step="design"><span>3</span> Design</button>
+      <button type="button" data-step="create"><span>4</span> Create</button>
+    </nav>
+    <form id="setup">
+      <section id="certificate-panel">
+      <h2>Certificate and issuer</h2>
+      <div class="fields">
+        <label>Certificate theme
+          <select id="theme"><option value="standard" {{standard}}>Standard</option><option value="christmas" {{christmas}}>Christmas coding workshop</option></select>
+        </label>
+        <label>Certificate template (optional) <input id="template" type="file" accept=".pdf"></label>
+        <label>Issuer name <input id="issuer" maxlength="160" placeholder="Organization or instructor"></label>
+      </div>
+      <div class="actions"><button type="button" data-next="participants">Continue to Participants</button></div>
+      </section>
+      <section id="participants-panel" hidden>
+      <h2>Import and review your class</h2>
+      <div class="fields">
+        <label>Built-in sample
+          <select id="sample">
+            <option value="standard" {{standard}}>Standard workshop · CSV</option>
+            <option value="skills">Grouped skills · Excel</option>
+            <option value="christmas" {{christmas}}>Christmas coding workshop · CSV</option>
+          </select>
+        </label>
+        <label>Upload your roster <input id="roster" type="file" accept=".xlsx,.csv"></label>
+      </div>
+      <details><summary>Roster columns and PDF layout</summary>
+        <p>For grouped skills use <code>student, course_id, name, course, skill</code>. Use one row per skill, up to five distinct skills per certificate. A simple roster can use <code>recipient_id, name, course</code>. You can map other column names after upload. Excel uses the active sheet.</p>
+        <p>Use stable IDs. If your IDs have leading zeros, store them as text in Excel. A custom PDF must be one unencrypted page with space for centered certificate text. Review the preview before issuing.</p>
+      </details>
+      <fieldset id="mapping" hidden>
+        <legend>Match your roster columns</legend>
+        <div id="mapping-fields" class="fields"></div>
+      </fieldset>
+      <div class="actions">
+        <button type="button" data-next="certificate">Back to Certificate</button>
+        <button id="review" type="submit">Review roster</button>
+        <button id="continue-design" type="button" data-next="design" disabled>Continue to Design Studio</button>
+      </div>
+      </section>
+    </form>
+    <section id="results" hidden>
+      <section id="designer" aria-labelledby="designer-title">
+        <div class="designer-toolbar">
+          <div class="studio-identity">
+            <span class="studio-mark" aria-hidden="true"><i></i></span>
+            <div><h2 id="designer-title">Certificate studio</h2><span id="studio-template"></span></div>
+          </div>
+          <div class="studio-actions">
+            <button id="preview" type="button">Preview PDF</button>
+            <button type="button" id="continue-create" data-next="create">Continue to Create</button>
+          </div>
+        </div>
+        <div class="studio-tools" aria-label="Design tools">
+          <button type="button" id="back-to-roster">Back</button>
+          <div role="group" aria-label="Edit history">
+            <button type="button" id="undo" title="Undo layout change">Undo</button>
+            <button type="button" id="redo" title="Redo layout change">Redo</button>
+          </div>
+          <div role="group" aria-label="Canvas zoom">
+            <button type="button" id="zoom-out" aria-label="Zoom out" title="Zoom out">−</button>
+            <output id="zoom-level" aria-label="Canvas zoom level"></output>
+            <button type="button" id="zoom-in" aria-label="Zoom in" title="Zoom in">+</button>
+            <button type="button" id="zoom-fit" aria-pressed="true">Fit</button>
+            <button type="button" id="zoom-actual" aria-pressed="false">100%</button>
+          </div>
+          <button type="button" id="data-grid">Data Grid</button>
+          <button type="button" id="signature">Signature</button>
+          <button type="button" id="qr-code">QR Code</button>
+        </div>
+        <div class="designer-grid">
+          <div class="design-fields">
+            <div class="learner-control">
+              <label for="person">Preview learner</label>
+              <span class="learner-picker">
+                <select id="person"></select>
+                <span class="learner-face" aria-hidden="true"><span id="studio-chosen"></span></span>
+              </span>
+              <span id="studio-student"></span>
+            </div>
+            <div class="fields-group">
+              <h3>Certificate fields</h3>
+              <div class="design-field-list" role="group" aria-label="Certificate fields">
+                <button type="button" data-field="name" aria-label="Learner name" aria-pressed="true"><strong>Learner name</strong><span id="field-value-name"></span></button>
+                <button type="button" data-field="course" aria-label="Course name" aria-pressed="false"><strong>Course name</strong><span id="field-value-course"></span></button>
+                <button type="button" data-field="issuer" aria-label="Issuer" aria-pressed="false"><strong>Issuer</strong><span id="field-value-issuer"></span></button>
+              </div>
+            </div>
+          </div>
+          <div class="design-board">
+            <div class="paper-mat">
+              <figure hidden id="figure">
+                <img id="picture" alt="Preview of the selected learner’s certificate">
+                <button class="design-handle" type="button" data-field="name" aria-label="Select or drag learner name"></button>
+                <button class="design-handle" type="button" data-field="course" aria-label="Select or drag course name"></button>
+                <button class="design-handle" type="button" data-field="issuer" aria-label="Select or drag issuer"></button>
+                <span id="drag-text" aria-hidden="true" hidden></span>
+              </figure>
+              <p class="paper-empty" id="paper-empty">Choose Preview PDF to see this certificate.</p>
+            </div>
+            <div class="board-caption"><span>Drag a text field to reposition it.</span><span>Single-page PDF</span></div>
+          </div>
+          <div class="design-settings">
+            <div class="inspector-heading"><h3>Properties</h3><span id="studio-selection">Learner name</span></div>
+            <fieldset class="position-group">
+              <legend>Position on page</legend>
+              <div class="coordinate-pair">
+                <label class="compact-input"><span aria-hidden="true">X</span><input id="design-x" aria-label="Horizontal position from left (%)" type="number" min="10" max="90" step="1"><span aria-hidden="true">%</span></label>
+                <label class="compact-input"><span aria-hidden="true">Y</span><input id="design-y" aria-label="Vertical position from top (%)" type="number" min="12" max="90" step="1"><span aria-hidden="true">%</span></label>
+              </div>
+            </fieldset>
+            <div class="type-group">
+              <label for="design-size">Font size</label>
+              <span class="compact-input"><input id="design-size" type="number" min="8" max="54" step="1" aria-label="Font size in points"><span aria-hidden="true">pt</span></span>
+              <label for="design-color">Color</label>
+              <label class="color-control"><input id="design-color" aria-label="Text color" type="color"><span id="design-hex" aria-hidden="true"></span></label>
+              <label for="design-align">Alignment</label>
+              <select id="design-align"><option value="left">Left</option><option value="center">Center</option><option value="right">Right</option></select>
+            </div>
+            <div class="layout-actions">
+              <button type="button" id="design-apply">Apply changes</button>
+              <button type="button" id="design-reset">Reset layout</button>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="studio-roster" aria-labelledby="roster-title">
+        <div class="roster-heading"><h2 id="roster-title">Class roster</h2><span id="roster-count"></span><button type="button" id="participant-grid">Edit roster</button></div>
+        <div class="table" tabindex="0" role="region" aria-label="Certificate review">
+          <table>
+            <thead><tr><th scope="col">Name</th><th scope="col">Student / course ID</th><th scope="col">Course and skills</th><th scope="col">Source rows</th><th scope="col">Status</th></tr></thead>
+            <tbody id="groups"></tbody>
+          </table>
+        </div>
+      </section>
+      <section id="create-certificate" tabindex="-1">
+        <div class="export-head">
+          <span class="export-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7zM14 3v5h5m-9 6 2 2 4-4"/></svg>
+          </span>
+          <h2 id="export-title">Export your certificates</h2>
+          <p>Keep a copy of the class certificates and issuance manifest.</p>
+        </div>
+        <dl class="export-summary">
+          <div><dt>Ready to export</dt><dd id="export-count"></dd></div>
+          <div id="export-held-row" hidden><dt>Held for review</dt><dd id="export-held"></dd></div>
+          <div><dt>Included in ZIP</dt><dd>Individual PDFs and issuance manifest</dd></div>
+        </dl>
+        <div class="export-actions">
+          <button id="batch" type="button">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-4-4 4 4 4-4M5 16v5h14v-5"/></svg>
+            Download class ZIP
+          </button>
+          <button id="email-draft" type="button">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg>
+            Prepare email draft
+          </button>
+        </div>
+        <p class="export-note">The email draft includes the ZIP. Open it in a compatible mail app to send it yourself.</p>
+      <form id="revision" hidden>
+        <h2>Reissue one certificate</h2>
+        <label>Learner from last exported class <select id="issued-person"></select></label>
+        <p id="original"></p>
+        <div class="actions">
+          <label>Corrected name <input id="corrected" maxlength="160" required></label>
+          <button id="reissue" type="submit">Download corrected PDF (v2)</button>
+        </div>
+      </form>
+      <button class="export-back" type="button" data-next="design">Back to Design</button>
+      </section>
+    </section>
+    <dialog id="studio-dialog" aria-labelledby="dialog-title">
+      <form id="dialog-form">
+        <h2 id="dialog-title"></h2>
+        <div id="dialog-body"></div>
+        <p id="dialog-error" role="status"></p>
+        <div class="dialog-actions">
+          <button type="button" id="dialog-close">Cancel</button>
+          <button type="submit" id="dialog-save">Apply</button>
+        </div>
+      </form>
+    </dialog>
+    <!-- studio end -->
+    <noscript>Enable JavaScript to review and download certificates.</noscript>
+  </main>
+  <footer>
+    Independent algorithm education.
+    <nav aria-label="Site information"><a href="/about/">About</a> <a href="/contact/">Contact</a> <a href="/privacy/">Privacy</a> <a href="/terms/">Terms</a></nav>
+  </footer>
+  </div>
+</body>
+</html>

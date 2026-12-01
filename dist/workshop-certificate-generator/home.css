@@ -1,0 +1,14 @@
+.roadmap-link { font-weight: 700; }
+.home-workshops { border-block: 1px solid var(--line); padding: 22px 0; }
+.home-workshops h2 { margin: 0 0 4px; }
+.home-workshops p { color: var(--muted); }
+.workshop-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.workshop-card { display: block; border: 1px solid var(--line); border-radius: 8px; padding: 12px; font-weight: 700; text-decoration: none; }
+.workshop-card:hover { border-color: var(--accent); text-decoration: underline; }
+.workshop-card img { display: block; width: 100%; height: auto; }
+.workshop-card > span { display: flex; justify-content: space-between; gap: 8px; padding-top: 8px; }
+#notes-heading + .grid { margin-top: 12px; }
+@media (max-width: 520px) {
+  .workshop-card { padding: 8px; }
+  .workshop-card > span { font-size: 14px; }
+}

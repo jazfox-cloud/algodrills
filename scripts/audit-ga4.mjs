@@ -18,7 +18,7 @@ async function main() {
   const htmlFiles = files.filter((file) => file.endsWith(".html"));
   if (!htmlFiles.length) errors.push("No HTML files found to audit");
 
-  const allText = (await Promise.all(files.map((file) => readFile(file, "utf8")))).join("\n");
+  const allText = (await Promise.all(htmlFiles.map((file) => readFile(file, "utf8")))).join("\n");
   const ids = [...new Set(allText.match(/G-[A-Z0-9]+/g) || [])];
   if (ids.length !== 1 || ids[0] !== measurementId) {
     errors.push(`Expected only ${measurementId}, found ${ids.length ? ids.join(", ") : "none"}`);
@@ -46,6 +46,12 @@ async function main() {
   for (const file of htmlFiles) {
     const html = await readFile(file, "utf8");
     const relative = path.relative(root, file);
+    if (/^workshop-certificate-generator\/(?:christmas\/)?(?:studio\/)?index\.html$/.test(relative)) {
+      if (/gtag\(|googletagmanager\.com|data-analytics-banner/.test(html)) {
+        errors.push(`${relative}: certificate pages must not load analytics`);
+      }
+      continue;
+    }
     if ((html.match(/script\.src = "https:\/\/www\.googletagmanager\.com\/gtag\/js\?id="/g) || []).length !== 1) {
       errors.push(`${relative}: expected one gtag.js loader assignment`);
     }

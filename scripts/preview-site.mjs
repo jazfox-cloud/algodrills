@@ -8,6 +8,14 @@ import path from "node:path";
 const root = path.resolve(process.argv[2] || "dist");
 const port = Number(process.env.PORT || 4321);
 const types = {
+  ".css": "text/css; charset=utf-8",
+  ".js": "text/javascript; charset=utf-8",
+  ".mjs": "text/javascript; charset=utf-8",
+  ".json": "application/json",
+  ".pdf": "application/pdf",
+  ".csv": "text/csv; charset=utf-8",
+  ".xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  ".woff": "font/woff",
   ".html": "text/html; charset=utf-8",
   ".png": "image/png",
   ".svg": "image/svg+xml",
