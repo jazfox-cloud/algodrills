@@ -57,6 +57,13 @@ function status(message, error = false) {
 function buttons() {
   const ready = Boolean(reviewed && get("person").value !== "");
   const blocked = busy || !ready;
+  const reopened = Boolean(lastExport && !reviewed && activeStep === "create");
+  get("demo-note").hidden = !(reopened ? lastExport.sample : get("sample").value);
+  get("class-export").hidden = reopened;
+  get("export-back").hidden = reopened;
+  get("save-for-later").hidden = !reviewed || lastExport !== reviewed;
+  get("start-new-class").hidden = !reopened;
+  get("save-reissue-file").disabled = busy || !lastExport;
   if (activeStep === "design" && ready && !get("figure").hidden) designSeen = true;
   document.querySelector("main").dataset.currentStep = activeStep;
   get("review").disabled = busy;
@@ -69,7 +76,7 @@ function buttons() {
   get("export-held").textContent = held;
   get("export-held-row").hidden = held === 0;
   get("export-title").textContent = reviewed && lastExport === reviewed ?
-    "Class ZIP downloaded" : "Export your certificates";
+    "Class certificates exported" : "Export your certificates";
   get("continue-design").disabled = blocked;
   get("continue-create").disabled = blocked;
   get("participant-grid").disabled = busy || !reviewed;
@@ -82,7 +89,7 @@ function buttons() {
     const key = step.dataset.step;
     step.disabled = busy || (key === "design" && !ready) || (key === "create" && !ready && !lastExport);
     const complete = key === "certificate" ? Boolean(get("issuer").value.trim()) :
-      key === "create" ? Boolean(reviewed && lastExport === reviewed) :
+      key === "create" ? Boolean(lastExport && (reopened || lastExport === reviewed)) :
       key === "design" ? Boolean(reviewed && designSeen) : Boolean(reviewed);
     step.toggleAttribute("data-complete", complete);
     step.setAttribute("aria-label", step.textContent.trim() + (complete ? ", complete" : ""));
@@ -99,7 +106,8 @@ function buttons() {
   get("designer").hidden = activeStep !== "design";
   document.querySelector(".studio-roster").hidden = activeStep !== "participants";
   get("create-certificate").hidden = activeStep !== "create";
-  const progress = "Step " + (stepTargets.indexOf(activeStep) + 1) + " of 4 · " + stepTitles[activeStep];
+  const progress = "Step " + (stepTargets.indexOf(activeStep) + 1) + " of 4 · " +
+    (reopened ? "Reissue one certificate" : stepTitles[activeStep]);
   if (get("step-progress").textContent !== progress) get("step-progress").textContent = progress;
 }
 
@@ -154,6 +162,19 @@ function revisionSelection() {
     get("corrected").value = group.name;
   }
   buttons();
+}
+
+function setIssuedClass(settings, records, selected) {
+  lastExport = settings;
+  exportedGroups = records;
+  const issued = get("issued-person");
+  issued.replaceChildren();
+  records.forEach((group, index) => {
+    if (!group.issue) issued.add(new Option(`${group.name} — ${group.student} / ${group.course_id || group.course}`, index));
+  });
+  if (selected !== undefined) issued.value = selected;
+  get("issued-issuer").textContent = settings ? "Issued by " + settings.issuer : "";
+  revisionSelection();
 }
 
 function selection() {
@@ -217,13 +238,17 @@ function downloadBlob(blob, filename) {
 get("sample").addEventListener("change", () => {
   get("roster").value = "";
   get("mapping").hidden = true;
-  get("theme").value = get("sample").value === "christmas" ? "christmas" : "standard";
+  if (get("sample").value) get("theme").value = get("sample").value === "christmas" ? "christmas" : "standard";
+  buttons();
 });
 get("roster").addEventListener("change", () => {
   get("mapping").hidden = true;
+  get("sample").value = "";
+  buttons();
   const file = get("roster").files[0];
   if (!file) return;
   run(async () => {
+    if (!file.size) throw new Error("The selected roster is empty. Choose an Excel or CSV file with learners.");
     if (file.size > 17 * 1024 * 1024) throw new Error("Keep the roster below 17 MB.");
     if (!/\.(csv|xlsx)$/i.test(file.name)) throw new Error("Choose a .csv or .xlsx roster.");
     const headers = await (await request("columns", {
@@ -269,11 +294,12 @@ get("roster").addEventListener("change", () => {
     status("Match the roster columns, then review the roster.");
   });
 });
-get("setup").addEventListener("input", () => {
+get("setup").addEventListener("input", (event) => {
+  if (event.target.id === "restore-file") return;
+  if (lastExport) setIssuedClass(undefined, []);
   if (reviewed) {
     reviewed = undefined;
     designSeen = false;
-    get("demo-note").hidden = true;
     clearPreview();
     status("Settings changed. Review the roster again.");
   }
@@ -288,16 +314,23 @@ get("setup").addEventListener("submit", (event) => {
     get("issuer").focus();
     return;
   }
+  const roster = get("roster").files[0];
+  const sample = roster ? "" : get("sample").value;
+  if (!roster?.size && !sample) {
+    status(roster ? "The selected roster is empty. Choose a file with learners." :
+      "Upload your Excel or CSV roster, or choose a fictional sample.", true);
+    get("roster").focus();
+    return;
+  }
   if (reviewed) return;
   run(async () => {
-    const roster = get("roster").files[0];
     const template = get("template").files[0];
     if ((roster?.size || 0) + (template?.size || 0) > 17 * 1024 * 1024) {
       throw new Error("Keep the combined files below 17 MB.");
     }
     const settings = {
       roster: await fileData(roster), excel: Boolean(roster && /\.xlsx$/i.test(roster.name)),
-      template: await fileData(template), sample: get("sample").value,
+      template: await fileData(template), sample,
       issuer: get("issuer").value, christmas: get("theme").value === "christmas",
       mapping: get("mapping").hidden ? null : Object.fromEntries(
         [...get("mapping-fields").querySelectorAll("select")].filter((select) => select.value !== "")
@@ -465,17 +498,40 @@ get("preview").addEventListener("click", () => run(async () => {
 get("batch").addEventListener("click", () => run(async () => {
   status("Preparing ZIP…");
   await download(await request("batch", reviewed));
-  lastExport = reviewed;
-  exportedGroups = groups;
-  const issued = get("issued-person");
-  issued.replaceChildren();
-  exportedGroups.forEach((group, index) => {
-    if (!group.issue) issued.add(new Option(`${group.name} — ${group.student} / ${group.course_id || group.course}`, index));
-  });
-  issued.value = get("person").value;
-  revisionSelection();
-  status("Class ZIP and issuance manifest sent to downloads. Choose a certificate to correct its name.");
+  setIssuedClass(reviewed, groups, get("person").value);
+  status("Class ZIP downloaded. Save the teacher reissue file to make corrections after closing this tab.");
 }));
+get("save-reissue-file").addEventListener("click", () => run(async () => {
+  const { teacherFile } = await import("./engine.js");
+  const contents = teacherFile(lastExport, exportedGroups);
+  downloadBlob(new Blob([contents], { type: "application/json" }), "algodrills-teacher-reissue.json");
+  status("Teacher reissue file downloaded. Keep it private for future corrections.");
+}));
+get("restore-file").addEventListener("change", () => {
+  const input = get("restore-file");
+  const file = input.files[0];
+  if (!file) return;
+  run(async () => {
+    try {
+      if (/\.zip$/i.test(file.name)) throw new Error("Open the separate teacher reissue JSON. A class ZIP contains the PDFs and manifest.");
+      const { readTeacherFile } = await import("./engine.js");
+      const saved = readTeacherFile(await file.text());
+      get("setup").reset();
+      get("mapping").hidden = true;
+      get("person").replaceChildren();
+      reviewed = groups = undefined;
+      designSeen = false;
+      undoHistory.length = redoHistory.length = 0;
+      clearPreview();
+      setIssuedClass(saved.settings, saved.issued);
+      goToStep("create");
+      status("Saved class opened. Select the learner by ID to correct one certificate.");
+      get("issued-person").focus();
+    } finally {
+      input.value = "";
+    }
+  });
+});
 get("email-draft").addEventListener("click", () => {
   const body = openDialog("Prepare an email draft", async () => {
     const address = recipient.value.trim();
@@ -497,7 +553,8 @@ get("email-draft").addEventListener("click", () => {
       "--" + boundary + "--", "",
     ].join("\r\n");
     downloadBlob(new Blob([message], { type: "message/rfc822" }), "workshop-certificates-draft.eml");
-    status("Draft downloaded. Open it in your mail app to review and send.");
+    setIssuedClass(reviewed, groups, get("person").value);
+    status("Draft downloaded. Open it in your mail app to review and send. Save the teacher reissue file for later corrections.");
   });
   dialog.classList.add("email-dialog");
   const description = document.createElement("p");
@@ -514,7 +571,8 @@ get("revision").addEventListener("submit", (event) => {
   run(async () => {
     const index = Number(get("issued-person").value);
     const name = get("corrected").value.trim();
-    await download(await request("reissue", lastExport, { index, name }));
+    const { reissueCertificate } = await import("./engine.js");
+    await download(await reissueCertificate(lastExport, exportedGroups[index], name));
     status(`Corrected v2 sent to downloads for ${name}. The class ZIP still contains the original v1 PDFs.`);
   });
 });
@@ -792,6 +850,12 @@ get("signature").addEventListener("click", () => decorationDialog("signature", "
 
 function openDemoAnchor() {
   const anchor = location.hash;
+  if (anchor === "#restore-class") {
+    goToStep("certificate");
+    get("restore-class").open = true;
+    get("restore-file").focus();
+    return;
+  }
   if (anchor === "#roster") {
     goToStep("participants", { allowImportFirst: true });
     if (!get("issuer").value) status("You can import your roster now. Set the issuer in Certificate before reviewing.");
@@ -805,7 +869,7 @@ function openDemoAnchor() {
   }
   if (busy) return;
   if (get("issuer").value || get("roster").files.length || get("template").files.length ||
-      get("sample").selectedOptions[0]?.defaultSelected === false ||
+      get("sample").value ||
       get("theme").selectedOptions[0]?.defaultSelected === false) {
     goToStep(get("issuer").value ? "participants" : "certificate");
     status("Review your current roster settings to open the certificate layout.");
@@ -813,6 +877,7 @@ function openDemoAnchor() {
   }
   const issuer = "AlgoDrills Demo Workshop";
   run(async () => {
+    get("sample").value = get("theme").value === "christmas" ? "christmas" : "standard";
     const settings = {
       issuer,
       sample: get("sample").value,
@@ -824,7 +889,6 @@ function openDemoAnchor() {
     activeStep = location.hash === "#designer-demo" ? "design" : "participants";
     status("");
     get("issuer").value = issuer;
-    get("demo-note").hidden = false;
     showReview();
     if (get("person").value !== "") await renderPreview();
   });

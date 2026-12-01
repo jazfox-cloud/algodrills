@@ -2,6 +2,7 @@ import JSZip from "jszip";
 import { rosterTable, rosterColumns, rosterGroups, certificateName, manifest } from "./roster.js";
 import { loadTemplate, planCertificate, renderCertificate, previewPNG } from "./certificates.js";
 import { RecipientIssue } from "./fonts.js";
+export { teacherFile, readTeacherFile } from "./reissue-file.js";
 
 function fileResponse(contents, type, name) {
   const headers = { "Content-Type": type };
@@ -19,18 +20,13 @@ export async function processCertificate(action, data) {
   }
   if (!data.issuer?.trim()) throw new Error("Enter the name of the issuing organization or instructor.");
   const groups = rosterGroups(rows, columns);
+  if (action === "reissue") return reissueCertificate(data, groups[data.index], data.name);
   const template = await loadTemplate(data);
-  if (action === "preview" || action === "reissue") {
+  if (action === "preview") {
     const group = groups[data.index];
     if (!group || group.issue) throw new Error("This record is held for review.");
-    const version = action === "reissue" ? 2 : 1;
-    if (version === 2) {
-      if (!data.name?.trim() || data.name.trim() === group.name) throw new Error("Enter a corrected name to download v2.");
-      group.name = data.name.trim();
-    }
-    const plan = await planCertificate(group, template, data, version);
+    const plan = await planCertificate(group, template, data, 1);
     const pdf = await renderCertificate(template, data, plan);
-    if (version === 2) return fileResponse(pdf, "application/pdf", certificateName(group, version));
     return fileResponse(await previewPNG(pdf), "image/png");
   }
   if (action !== "review" && action !== "batch") throw new Error("Unknown certificate action.");
@@ -50,4 +46,13 @@ export async function processCertificate(action, data) {
   zip.file("issuance-manifest.csv", manifest(groups));
   const bytes = await zip.generateAsync({ type: "uint8array", compression: "DEFLATE" });
   return fileResponse(bytes, "application/zip", "workshop-certificates-v1.zip");
+}
+
+export async function reissueCertificate(settings, issued, name) {
+  if (!issued || issued.issue) throw new Error("This record is held for review.");
+  if (!name?.trim() || name.trim() === issued.name) throw new Error("Enter a corrected name to download v2.");
+  const group = { ...issued, name: name.trim() };
+  const template = await loadTemplate(settings);
+  const plan = await planCertificate(group, template, settings, 2);
+  return fileResponse(await renderCertificate(template, settings, plan), "application/pdf", certificateName(group, 2));
 }

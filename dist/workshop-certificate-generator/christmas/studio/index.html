@@ -28,7 +28,7 @@
     <nav class="studio-steps" aria-label="Certificate workflow">
       <div class="step-heading">
         <p id="step-progress" aria-live="polite">Step 1 of 4 · Choose the certificate</p>
-        <p id="demo-note" hidden>Fictional class and issuer</p>
+        <p id="demo-note" hidden>Sample roster · fictional learners</p>
       </div>
       <p id="status" role="status" aria-live="polite" hidden></p>
       <button type="button" data-step="certificate"><span>1</span> Certificate</button>
@@ -47,18 +47,24 @@
         <label>Issuer name <input id="issuer" maxlength="160" placeholder="Organization or instructor"></label>
       </div>
       <div class="actions"><button type="button" data-next="participants">Continue to Participants</button></div>
+      <details id="restore-class">
+        <summary>Reissue from a saved class</summary>
+        <label>Open your teacher reissue file <input id="restore-file" type="file" accept=".json,application/json"></label>
+        <p>Choose the private JSON file you saved after the class ZIP. If you only have a ZIP, import the original roster, check your design and export the class again.</p>
+      </details>
       </section>
       <section id="participants-panel" hidden>
       <h2>Import and review your class</h2>
       <div class="fields">
-        <label>Built-in sample
+        <label>Upload your roster <input id="roster" type="file" accept=".xlsx,.csv"></label>
+        <label>Or use a fictional sample
           <select id="sample">
-            <option value="standard" >Standard workshop · CSV</option>
+            <option value="" selected>Choose a sample</option>
+            <option value="standard">Standard workshop · CSV</option>
             <option value="skills">Grouped skills · Excel</option>
-            <option value="christmas" selected>Christmas coding workshop · CSV</option>
+            <option value="christmas">Christmas coding workshop · CSV</option>
           </select>
         </label>
-        <label>Upload your roster <input id="roster" type="file" accept=".xlsx,.csv"></label>
       </div>
       <details><summary>Roster columns and PDF layout</summary>
         <p>For grouped skills use <code>student, course_id, name, course, skill</code>. Use one row per skill, up to five distinct skills per certificate. A simple roster can use <code>recipient_id, name, course</code>. You can map other column names after upload. Excel uses the active sheet.</p>
@@ -170,12 +176,13 @@
         </div>
       </section>
       <section id="create-certificate" tabindex="-1">
+        <div id="class-export">
         <div class="export-head">
           <span class="export-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7zM14 3v5h5m-9 6 2 2 4-4"/></svg>
           </span>
           <h2 id="export-title">Export your certificates</h2>
-          <p>Keep a copy of the class certificates and issuance manifest.</p>
+          <p>Download the class ZIP. To correct a name after refreshing or closing this tab, save the teacher reissue file below before you leave.</p>
         </div>
         <dl class="export-summary">
           <div><dt>Ready to export</dt><dd id="export-count"></dd></div>
@@ -193,16 +200,23 @@
           </button>
         </div>
         <p class="export-note">The email draft includes the ZIP. Open it in a compatible mail app to send it yourself.</p>
+        <div id="save-for-later" hidden>
+          <button id="save-reissue-file" type="button">Save teacher reissue file</button>
+          <p>Keep this file private. It contains the issued learners and certificate design, including any signature. Open it here later to correct one name.</p>
+        </div>
+        </div>
       <form id="revision" hidden>
         <h2>Reissue one certificate</h2>
-        <label>Learner from last exported class <select id="issued-person"></select></label>
+        <p id="issued-issuer"></p>
+        <label>Issued learner (name and ID) <select id="issued-person"></select></label>
         <p id="original"></p>
         <div class="actions">
           <label>Corrected name <input id="corrected" maxlength="160" required></label>
           <button id="reissue" type="submit">Download corrected PDF (v2)</button>
         </div>
       </form>
-      <button class="export-back" type="button" data-next="design">Back to Design</button>
+      <button id="export-back" class="export-back" type="button" data-next="design">Back to Design</button>
+      <a id="start-new-class" href="/workshop-certificate-generator/christmas/studio/" hidden>Start a new class</a>
       </section>
     </section>
     <dialog id="studio-dialog" aria-labelledby="dialog-title">

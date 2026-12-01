@@ -28,6 +28,9 @@ function cellText(value) {
 
 async function readTable(data) {
   const sample = samples[data.sample];
+  if (!data.roster && !Object.hasOwn(samples, data.sample)) {
+    throw new Error("Upload your Excel or CSV roster, or choose a fictional sample.");
+  }
   const bytes = data.roster ? fromBase64(data.roster) : await readBytes(sampleRoot + sample);
   const excel = data.roster ? data.excel : sample.endsWith(".xlsx");
   let rows;
