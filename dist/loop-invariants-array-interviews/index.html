@@ -117,6 +117,47 @@
 <ul><li>the output built so far contains the correct merged result for every interval that ends before the current scan position</li><li>if a merged interval is still open, it represents the correct merge of the new interval with every overlapping interval seen so far</li></ul>
 <p>That wording tells you exactly why it is safe to append a non-overlapping interval, exactly when to merge, and exactly why the final append is correct.</p>
 <p>The code becomes much easier to defend because each branch corresponds to one invariant-preserving case.</p>
+<h2>Worked Proof: Insert Interval with a Closed Interval</h2>
+<p>Assume the input is sorted by start and consists of pairwise disjoint <strong>closed</strong> intervals. Every interval <code>[start, end]</code> has <code>start &lt;= end</code>, and each input interval ends strictly before the next starts. Insert one closed interval and return a sorted, pairwise disjoint list covering exactly the union of the input and the insertion. Two intervals that share an endpoint overlap.</p>
+<p><code>i</code> is the index of the first unread interval, not a coordinate. <code>left</code> and <code>right</code> are the endpoints of the interval that still needs to be written.</p>
+<pre><code>function insertClosed(
+  intervals, [left, right]
+) {
+  const out = [];
+  let i = 0;
+
+  // 1. Copy the left prefix.
+  while (
+    i &lt; intervals.length &amp;&amp;
+    intervals[i][1] &lt; left
+  ) {
+    out.push(intervals[i++]);
+  }
+
+  // 2. Merge overlaps.
+  while (
+    i &lt; intervals.length &amp;&amp;
+    intervals[i][0] &lt;= right
+  ) {
+    const [start, end] =
+      intervals[i++];
+    left = Math.min(left, start);
+    right = Math.max(right, end);
+  }
+
+  // 3. Write the union, then
+  // copy the untouched suffix.
+  out.push([left, right]);
+  while (i &lt; intervals.length) {
+    out.push(intervals[i++]);
+  }
+  return out;
+}</code></pre>
+<p><strong>Initialization and left prefix.</strong> Start with no output and the inserted interval open. The first loop copies only intervals whose ends are strictly before the insertion starts. These are already sorted and disjoint. A copied interval is also strictly before the start of every unread input interval, by the input guarantee. It stays separate even if the open interval later extends left to include an unread interval.</p>
+<p><strong>Maintenance of the open union.</strong> When the first loop ends, the next unread interval, if any, ends at or after the insertion's original start. All later intervals end even farther right. The open interval's left endpoint can only move left, so the next interval cannot be strictly to its left. Thus <code>next.start &lt;= right</code> means they overlap, and taking the minimum start and maximum end represents their exact union. Before each iteration, the output is still the unchanged left prefix, and the open interval covers exactly the insertion and all intervals absorbed so far.</p>
+<p><strong>Termination and untouched suffix.</strong> Each loop advances <code>i</code>. When merging stops, either the input is exhausted or the next start is strictly greater than <code>right</code>. In the latter case all later starts are also greater, so none can extend the open interval. Append it once, then copy the remaining intervals unchanged. The prefix, merged interval and suffix are in order and do not overlap. Each input interval is accounted for exactly once, either copied unchanged or absorbed into the merged union. The scan takes <code>O(n)</code> time and <code>O(1)</code> extra space apart from the output.</p>
+<p>For example, insert <code>[2, 3]</code> into <code>[[1, 2], [5, 7]]</code>. Nothing is copied to the left: <code>[1, 2]</code> ends at <code>2</code>, not before it. Merge it into <code>[1, 3]</code>. The next start, <code>5</code>, is greater than <code>3</code>, so write <code>[1, 3]</code> and copy <code>[5, 7]</code> unchanged. There is no second open interval.</p>
+<ul><li><strong>Touch at an endpoint:</strong> insert <code>[2, 3]</code> into <code>[[1, 2], [5, 7]]</code> → <code>[[1, 3], [5, 7]]</code>.</li><li><strong>Bridge two intervals:</strong> insert <code>[2, 5]</code> into <code>[[1, 2], [5, 7]]</code> → <code>[[1, 7]]</code>.</li><li><strong>Fit in a gap:</strong> insert <code>[3, 4]</code> into <code>[[1, 2], [5, 7]]</code> → <code>[[1, 2], [3, 4], [5, 7]]</code>.</li><li><strong>Insert before all:</strong> insert <code>[0, 1]</code> into <code>[[3, 4], [6, 7]]</code> → <code>[[0, 1], [3, 4], [6, 7]]</code>.</li><li><strong>Insert after all:</strong> insert <code>[8, 9]</code> into <code>[[1, 2], [5, 7]]</code> → <code>[[1, 2], [5, 7], [8, 9]]</code>.</li><li><strong>Empty input:</strong> insert <code>[2, 3]</code> into <code>[]</code> → <code>[[2, 3]]</code>.</li></ul>
 <h2>Example: Plus Minus Array</h2>
 <p>In <a href="/plus-minus-array/">Plus Minus Array</a>, a strong invariant focuses on placement rather than vague progress.</p>
 <p>For a left-to-right construction, you might say:</p>

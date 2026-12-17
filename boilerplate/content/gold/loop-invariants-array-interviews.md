@@ -63,6 +63,63 @@ That wording tells you exactly why it is safe to append a non-overlapping interv
 
 The code becomes much easier to defend because each branch corresponds to one invariant-preserving case.
 
+## Worked Proof: Insert Interval with a Closed Interval
+
+Assume the input is sorted by start and consists of pairwise disjoint **closed** intervals. Every interval `[start, end]` has `start <= end`, and each input interval ends strictly before the next starts. Insert one closed interval and return a sorted, pairwise disjoint list covering exactly the union of the input and the insertion. Two intervals that share an endpoint overlap.
+
+`i` is the index of the first unread interval, not a coordinate. `left` and `right` are the endpoints of the interval that still needs to be written.
+
+```js
+function insertClosed(
+  intervals, [left, right]
+) {
+  const out = [];
+  let i = 0;
+
+  // 1. Copy the left prefix.
+  while (
+    i < intervals.length &&
+    intervals[i][1] < left
+  ) {
+    out.push(intervals[i++]);
+  }
+
+  // 2. Merge overlaps.
+  while (
+    i < intervals.length &&
+    intervals[i][0] <= right
+  ) {
+    const [start, end] =
+      intervals[i++];
+    left = Math.min(left, start);
+    right = Math.max(right, end);
+  }
+
+  // 3. Write the union, then
+  // copy the untouched suffix.
+  out.push([left, right]);
+  while (i < intervals.length) {
+    out.push(intervals[i++]);
+  }
+  return out;
+}
+```
+
+**Initialization and left prefix.** Start with no output and the inserted interval open. The first loop copies only intervals whose ends are strictly before the insertion starts. These are already sorted and disjoint. A copied interval is also strictly before the start of every unread input interval, by the input guarantee. It stays separate even if the open interval later extends left to include an unread interval.
+
+**Maintenance of the open union.** When the first loop ends, the next unread interval, if any, ends at or after the insertion's original start. All later intervals end even farther right. The open interval's left endpoint can only move left, so the next interval cannot be strictly to its left. Thus `next.start <= right` means they overlap, and taking the minimum start and maximum end represents their exact union. Before each iteration, the output is still the unchanged left prefix, and the open interval covers exactly the insertion and all intervals absorbed so far.
+
+**Termination and untouched suffix.** Each loop advances `i`. When merging stops, either the input is exhausted or the next start is strictly greater than `right`. In the latter case all later starts are also greater, so none can extend the open interval. Append it once, then copy the remaining intervals unchanged. The prefix, merged interval and suffix are in order and do not overlap. Each input interval is accounted for exactly once, either copied unchanged or absorbed into the merged union. The scan takes `O(n)` time and `O(1)` extra space apart from the output.
+
+For example, insert `[2, 3]` into `[[1, 2], [5, 7]]`. Nothing is copied to the left: `[1, 2]` ends at `2`, not before it. Merge it into `[1, 3]`. The next start, `5`, is greater than `3`, so write `[1, 3]` and copy `[5, 7]` unchanged. There is no second open interval.
+
+- **Touch at an endpoint:** insert `[2, 3]` into `[[1, 2], [5, 7]]` → `[[1, 3], [5, 7]]`.
+- **Bridge two intervals:** insert `[2, 5]` into `[[1, 2], [5, 7]]` → `[[1, 7]]`.
+- **Fit in a gap:** insert `[3, 4]` into `[[1, 2], [5, 7]]` → `[[1, 2], [3, 4], [5, 7]]`.
+- **Insert before all:** insert `[0, 1]` into `[[3, 4], [6, 7]]` → `[[0, 1], [3, 4], [6, 7]]`.
+- **Insert after all:** insert `[8, 9]` into `[[1, 2], [5, 7]]` → `[[1, 2], [5, 7], [8, 9]]`.
+- **Empty input:** insert `[2, 3]` into `[]` → `[[2, 3]]`.
+
 ## Example: Plus Minus Array
 
 In [Plus Minus Array](/plus-minus-array/), a strong invariant focuses on placement rather than vague progress.
