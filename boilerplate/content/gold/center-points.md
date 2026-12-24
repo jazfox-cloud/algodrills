@@ -165,6 +165,55 @@ Another hidden ambiguity is the distance function.
 
 That is why the best interview answer is not only a formula, but also a short clarification about what "center" means in the problem statement.
 
+## Grid Meeting Point: Any Corner or Only a Listed Site?
+
+Three people start at `(0, 0)`, `(2, 4)`, and `(8, 2)`. They can walk one block horizontally or vertically per step, with no obstacles. Where should they meet to minimize the **sum** of their walks? Before coding, ask whether they may meet at any corner or must use one of the three starting sites.
+
+**Any corner:** Sort the x coordinates (`0, 2, 8`) and the y coordinates (`0, 2, 4`). The two middle values give `(2, 2)`. The three people walk 4, 2, and 6 blocks: **12 total**. This corner is not one of the starting sites.
+
+Why can we choose x and y separately? Each walk costs `abs(x - px) + abs(y - py)`; summing over people leaves one independent sum per axis. On one axis, pair the smallest coordinate with the largest. Anywhere between them gives that pair the same minimum total distance: the gap between its endpoints. Apply the same argument to the next pair inward. A median lies inside every paired interval; with an odd count it also sits exactly on the unpaired coordinate. With an even count either middle value works.
+
+**Only a listed site:** The first answer is now illegal. Compare the total at each allowed meeting point:
+
+- At `(0, 0)`: `0 + 6 + 10 = 16`.
+- At `(2, 4)`: `6 + 0 + 8 = 14`.
+- At `(8, 2)`: `10 + 8 + 0 = 18`.
+
+So choose `(2, 4)` for **14 total**, not 12. Here is a small-input reference for checking both answers. The input is a nonempty list of integer-coordinate pairs; if listed sites tie, the first one in input order wins.
+
+```python
+sites = [(0, 0), (2, 4), (8, 2)]
+
+def walk_total(place, sites):
+    x, y = place
+    return sum(
+        abs(x - px) + abs(y - py)
+        for px, py in sites
+    )
+
+def any_corner(sites):
+    if not sites:
+        raise ValueError("no sites")
+    mid = (len(sites) - 1) // 2
+    xs = sorted(x for x, _ in sites)
+    ys = sorted(y for _, y in sites)
+    return xs[mid], ys[mid]
+
+def listed_site(sites):
+    def score(p):
+        return walk_total(p, sites)
+    return min(sites, key=score)
+
+a = any_corner(sites)
+b = listed_site(sites)
+assert a == (2, 2)
+assert b == (2, 4)
+assert walk_total(a, sites) == 12
+assert walk_total(b, sites) == 14
+```
+
+For `N` sites, sorting the coordinates takes `O(N log N)` time and `O(N)` extra space. Scoring each of the `N` listed sites against all `N` people is a simple `O(N²)` reference with constant extra space under fixed-size arithmetic. Neither method solves a walking route with blocked streets.
+
 ## Numerical and Edge Cases
 
 - Empty input needs an explicit contract; the iterable functions above raise `ValueError`.

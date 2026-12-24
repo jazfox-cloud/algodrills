@@ -184,6 +184,42 @@ assert sample == [(0, 0), (2, 2), (8, 2)]</code></pre>
 <p>Another hidden ambiguity is the distance function.</p>
 <ul><li>To minimize the sum of squared Euclidean distances over all possible centers, use the centroid. For one coordinate, the sum of squared deviations from any candidate equals the sum around the mean plus <code>N</code> times the squared distance from that mean; it is minimized at the mean.</li><li>To minimize the sum of ordinary Euclidean distances, the task asks for a geometric median, which is generally different from the centroid.</li><li>To minimize total Manhattan distance in one dimension, use a median. In two dimensions, choose a median independently for each coordinate when any center is allowed. With an even count, any value between the two middle values minimizes the corresponding one-dimensional sum.</li><li>If the task requires a center chosen from the input points, the answer may be different again.</li></ul>
 <p>That is why the best interview answer is not only a formula, but also a short clarification about what &quot;center&quot; means in the problem statement.</p>
+<h2>Grid Meeting Point: Any Corner or Only a Listed Site?</h2>
+<p>Three people start at <code>(0, 0)</code>, <code>(2, 4)</code>, and <code>(8, 2)</code>. They can walk one block horizontally or vertically per step, with no obstacles. Where should they meet to minimize the <strong>sum</strong> of their walks? Before coding, ask whether they may meet at any corner or must use one of the three starting sites.</p>
+<p><strong>Any corner:</strong> Sort the x coordinates (<code>0, 2, 8</code>) and the y coordinates (<code>0, 2, 4</code>). The two middle values give <code>(2, 2)</code>. The three people walk 4, 2, and 6 blocks: <strong>12 total</strong>. This corner is not one of the starting sites.</p>
+<p>Why can we choose x and y separately? Each walk costs <code>abs(x - px) + abs(y - py)</code>; summing over people leaves one independent sum per axis. On one axis, pair the smallest coordinate with the largest. Anywhere between them gives that pair the same minimum total distance: the gap between its endpoints. Apply the same argument to the next pair inward. A median lies inside every paired interval; with an odd count it also sits exactly on the unpaired coordinate. With an even count either middle value works.</p>
+<p><strong>Only a listed site:</strong> The first answer is now illegal. Compare the total at each allowed meeting point:</p>
+<ul><li>At <code>(0, 0)</code>: <code>0 + 6 + 10 = 16</code>.</li><li>At <code>(2, 4)</code>: <code>6 + 0 + 8 = 14</code>.</li><li>At <code>(8, 2)</code>: <code>10 + 8 + 0 = 18</code>.</li></ul>
+<p>So choose <code>(2, 4)</code> for <strong>14 total</strong>, not 12. Here is a small-input reference for checking both answers. The input is a nonempty list of integer-coordinate pairs; if listed sites tie, the first one in input order wins.</p>
+<pre><code>sites = [(0, 0), (2, 4), (8, 2)]
+
+def walk_total(place, sites):
+    x, y = place
+    return sum(
+        abs(x - px) + abs(y - py)
+        for px, py in sites
+    )
+
+def any_corner(sites):
+    if not sites:
+        raise ValueError(&quot;no sites&quot;)
+    mid = (len(sites) - 1) // 2
+    xs = sorted(x for x, _ in sites)
+    ys = sorted(y for _, y in sites)
+    return xs[mid], ys[mid]
+
+def listed_site(sites):
+    def score(p):
+        return walk_total(p, sites)
+    return min(sites, key=score)
+
+a = any_corner(sites)
+b = listed_site(sites)
+assert a == (2, 2)
+assert b == (2, 4)
+assert walk_total(a, sites) == 12
+assert walk_total(b, sites) == 14</code></pre>
+<p>For <code>N</code> sites, sorting the coordinates takes <code>O(N log N)</code> time and <code>O(N)</code> extra space. Scoring each of the <code>N</code> listed sites against all <code>N</code> people is a simple <code>O(N²)</code> reference with constant extra space under fixed-size arithmetic. Neither method solves a walking route with blocked streets.</p>
 <h2>Numerical and Edge Cases</h2>
 <ul><li>Empty input needs an explicit contract; the iterable functions above raise <code>ValueError</code>.</li><li>One point is its own center.</li><li>Integer coordinates may produce fractional centers.</li><li>Large coordinates can overflow fixed-width integer arithmetic if you sum before casting.</li></ul>
 <p>Floating-point output can be appropriate when an error tolerance is specified; it does not guarantee exactness. The examples above keep exact rational results for integer input. A floating-point implementation would need its own rounding and finite-value contract.</p>
